@@ -13,7 +13,7 @@
  * every cache name carries this worker's scope.
  */
 
-const VERSION = 'f6acd0ebe95a'
+const VERSION = '17393b2fcb83'
 const PRECACHE = ["./","apple-touch-icon.png","assets/index-C4CRtAnH.css","assets/index-DzXtkpGj.js","icon-192.png","icon-512.png","images/5137a98069d4-pin.webp","images/7292de076875-pin.webp","images/80562b0ff2e4-pin.webp","images/e4eff0e4b114-pin.webp","manifest.webmanifest","tour.json"]
 /** Every image the current build has — anything else in the image cache is stale. */
 const IMAGES = ["images/31c9f7bdd519-pin.webp","images/31c9f7bdd519-thumb.webp","images/31c9f7bdd519.webp","images/5137a98069d4-pin.webp","images/5137a98069d4-thumb.webp","images/5137a98069d4.webp","images/5fb4a5a3db31-pin.webp","images/5fb4a5a3db31-thumb.webp","images/5fb4a5a3db31.webp","images/7292de076875-pin.webp","images/7292de076875-thumb.webp","images/7292de076875.webp","images/80562b0ff2e4-pin.webp","images/80562b0ff2e4-thumb.webp","images/80562b0ff2e4.webp","images/e4eff0e4b114-pin.webp","images/e4eff0e4b114-thumb.webp","images/e4eff0e4b114.webp","images/og-5137a98069d4.jpg","images/og-7292de076875.jpg","images/og-80562b0ff2e4.jpg","images/og-e4eff0e4b114.jpg"]
