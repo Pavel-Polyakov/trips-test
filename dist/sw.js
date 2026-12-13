@@ -13,8 +13,8 @@
  * every cache name carries this worker's scope.
  */
 
-const VERSION = '74e40e79f613'
-const PRECACHE = ["./","apple-touch-icon.png","assets/index-BHiUBdxg.css","assets/index-DE8e1lKZ.js","assets/maplibre-gl-C35LNqFQ.js","assets/maplibre-gl-wJOOwdpZ.css","assets/maplibre-gl-worker-Cz3vIE41.js","icon-192.png","icon-512.png","images/0d6f1978fdae-pin.webp","images/4ea248d40416-pin.webp","images/5137a98069d4-pin.webp","images/7292de076875-pin.webp","images/9850af94ce9c-pin.webp","images/aa9b370a7c78-pin.webp","images/b56ebecfabd0-pin.webp","images/e0fdb525398a-pin.webp","manifest.webmanifest","tour.json"]
+const VERSION = 'b5a863dadedb'
+const PRECACHE = ["./","apple-touch-icon.png","assets/index-BHiUBdxg.css","assets/index-DheCLMan.js","assets/maplibre-gl-C35LNqFQ.js","assets/maplibre-gl-wJOOwdpZ.css","assets/maplibre-gl-worker-Cz3vIE41.js","icon-192.png","icon-512.png","images/0d6f1978fdae-pin.webp","images/4ea248d40416-pin.webp","images/5137a98069d4-pin.webp","images/7292de076875-pin.webp","images/9850af94ce9c-pin.webp","images/aa9b370a7c78-pin.webp","images/b56ebecfabd0-pin.webp","images/e0fdb525398a-pin.webp","manifest.webmanifest","tour.json"]
 /** Every image the current build has — anything else in the image cache is stale. */
 const IMAGES = ["images/0d6f1978fdae-pin.webp","images/0d6f1978fdae-thumb.webp","images/0d6f1978fdae.webp","images/3274f3418876-pin.webp","images/3274f3418876-thumb.webp","images/3274f3418876.webp","images/4ea248d40416-pin.webp","images/4ea248d40416-thumb.webp","images/4ea248d40416.webp","images/5137a98069d4-pin.webp","images/5137a98069d4-thumb.webp","images/5137a98069d4.webp","images/5fb4a5a3db31-pin.webp","images/5fb4a5a3db31-thumb.webp","images/5fb4a5a3db31.webp","images/7292de076875-pin.webp","images/7292de076875-thumb.webp","images/7292de076875.webp","images/9850af94ce9c-pin.webp","images/9850af94ce9c-thumb.webp","images/9850af94ce9c.webp","images/aa9b370a7c78-pin.webp","images/aa9b370a7c78-thumb.webp","images/aa9b370a7c78.webp","images/b56ebecfabd0-pin.webp","images/b56ebecfabd0-thumb.webp","images/b56ebecfabd0.webp","images/e0fdb525398a-pin.webp","images/e0fdb525398a-thumb.webp","images/e0fdb525398a.webp","images/og-0d6f1978fdae.jpg","images/og-4ea248d40416.jpg","images/og-5137a98069d4.jpg","images/og-7292de076875.jpg","images/og-9850af94ce9c.jpg","images/og-aa9b370a7c78.jpg","images/og-b56ebecfabd0.jpg","images/og-e0fdb525398a.jpg"]
 
@@ -38,7 +38,14 @@ const TILE_HOSTS = ["tiles.openfreemap.org"]
  * origin when a cache grows unreasonable. */
 // Per-scope, like the images: two tours on one origin must not drop each
 // other's map when one of them is removed. Must match map-tiles.ts.
+//
+// Two caches, because they have opposite rules. The saved map is a promise
+// the reader was given — it is never trimmed. What was merely looked at is
+// capped, or a long zoom through a city would fill the origin's quota and get
+// the whole thing evicted. One cache for both would have meant the cap
+// deleting the saved tiles first, oldest being exactly the ones saved.
 const TILE_CACHE = `tour-tiles:${SCOPE}`
+const TILE_BROWSED = `tour-tiles-browsed:${SCOPE}`
 const TILE_LIMIT = 1500
 // Must match IMAGE_CACHE in the player's offline.ts.
 const IMAGE_CACHE = `tour-images:${SCOPE}`
@@ -131,6 +138,13 @@ async function cacheFirst(request, cacheName, limit) {
   }
 }
 
+/** The saved map first; anything else is fetched and kept in the capped cache. */
+async function tile(request) {
+  const saved = await caches.open(TILE_CACHE)
+  const hit = await saved.match(request, { ignoreSearch: true, ignoreVary: true })
+  return hit || cacheFirst(request, TILE_BROWSED, TILE_LIMIT)
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request
   if (request.method !== 'GET') return
@@ -141,7 +155,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
   if (TILE_HOSTS.includes(url.host)) {
-    event.respondWith(cacheFirst(request, TILE_CACHE, TILE_LIMIT))
+    event.respondWith(tile(request))
     return
   }
   if (!url.href.startsWith(SCOPE)) return
