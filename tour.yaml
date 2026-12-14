@@ -27,6 +27,7 @@ narration:
   writer: api
 voice:
   provider: local
+  voice: silero:xenia
 map:
   photos: true
   vector: true
