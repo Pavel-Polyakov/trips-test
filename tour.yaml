@@ -26,8 +26,8 @@ narration:
   researcher: codex
   writer: api
 voice:
-  provider: local
-  voice: silero:xenia
+  provider: silero
+  voice: xenia
 map:
   photos: true
   vector: true
