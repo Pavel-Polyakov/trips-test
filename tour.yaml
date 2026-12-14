@@ -26,9 +26,7 @@ narration:
   researcher: codex
   writer: api
 voice:
-  provider: elevenlabs
-  voice: 3EuKHIEZbSzrHGNmdYsx
-  model: eleven_v4
+  provider: local
 map:
   photos: true
   vector: true
